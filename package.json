@@ -1,0 +1,43 @@
+{
+  "name": "@wavelaps/trakxr-sdk",
+  "version": "0.1.5",
+  "description": "TrakXR marker tracking and world tracking for the web. A small loader: the engines are downloaded with your licence key.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WaveLaps-Technologies/trakxr-sdk.git"
+  },
+  "type": "module",
+  "main": "./dist/trakxr-sdk.js",
+  "module": "./dist/trakxr-sdk.js",
+  "unpkg": "./dist/trakxr.global.js",
+  "jsdelivr": "./dist/trakxr.global.js",
+  "types": "./dist/trakxr-sdk.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/trakxr-sdk.d.ts",
+      "import": "./dist/trakxr-sdk.js",
+      "default": "./dist/trakxr-sdk.js"
+    },
+    "./global": "./dist/trakxr.global.js"
+  },
+  "files": [
+    "dist/trakxr-sdk.js",
+    "dist/trakxr.global.js",
+    "dist/trakxr-sdk.d.ts",
+    "examples/script-tag.html",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "keywords": [
+    "ar",
+    "augmented-reality",
+    "slam",
+    "marker-tracking",
+    "world-tracking",
+    "webxr"
+  ],
+  "author": "Wavelaps",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://trakxrdocs.wavelaps.com/"
+}
