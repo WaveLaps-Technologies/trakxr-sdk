@@ -10,36 +10,117 @@
   html,body{margin:0;height:100%;background:#000;color:#fff;font:16px system-ui,sans-serif}
   #cam{position:fixed;inset:0;width:100%;height:100%}
   #status{position:fixed;top:8px;left:8px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px}
-  #start{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);font-size:18px;padding:14px 32px;border:0;border-radius:28px}
+  #status:empty{display:none}
+  #start{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);font-size:18px;padding:14px 32px;border:0;border-radius:28px;
+    background:linear-gradient(to right,#bde0ff calc(var(--p,1)*100%),#fff 0);min-width:12em}
+  #loader{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 20px;border-radius:24px;background:rgba(10,10,14,.72)}
+  #error{position:fixed;inset:auto 16px 48px;padding:16px;border-radius:12px;background:#222;text-align:center}
+  #error button{margin-top:12px;font-size:17px;padding:10px 28px;border:0;border-radius:22px}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.1.3/dist/trakxr.global.js"></script>
+<!-- The loader needs the loading events: SDK 0.1.5 or later (0.1.4 has none). This page ships in the
+     package and loads the SDK file next to it, so the two always match. Copied to your own site, use the CDN pinned to
+     your version: <script src="https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@VERSION/dist/trakxr.global.js"> -->
+<script src="../dist/trakxr.global.js"></script>
 </head>
 <body>
 <canvas id="cam"></canvas>
-<div id="status">Loading…</div>
-<button id="start" disabled>Start</button>
+<div id="status"></div>
+<button id="start" aria-disabled="true">Loading 0%</button>
+<div id="loader" role="status" hidden></div>
+<div id="error" role="alert" hidden><div id="error-text"></div><button id="retry">Retry</button></div>
 <script>
-const status = text => { document.getElementById('status').textContent = text }
+const $ = id => document.getElementById(id)
+const start = $('start'), loader = $('loader')
+const TEXT = {
+  'no-key': 'This page has no licence key.',
+  'licence-refused': 'This page has been switched off.',
+  network: 'It could not download. Check your connection, then tap Retry.',
+  'no-product': 'The licence key does not cover this page.',
+  'camera-denied': 'Camera access is blocked. Allow the camera for this page, then tap Retry.',
+  'no-camera': 'No camera was found on this device.',
+  camera: 'The camera could not start. Close other apps that use it, then tap Retry.',
+  'motion-denied': 'Motion access is needed to track. Allow it, then tap Retry.',
+  unsupported: 'This page needs a phone or tablet.',
+}
+const STAGE = {camera: 'Allow the camera', 'first-frame': 'Starting the camera…'}
 
-TrakXR.init({apiKey: 'YOUR_API_KEY', product: 'world'})
+// Start shows "Loading NN%" until SLAM is in. A tap before that is remembered ("Starts when loaded"): once loaded
+// the page starts by itself where motion sensors are already allowed (Android), else Start says "Tap to start"
+// (iPhone Safari asks for the camera and motion inside a tap only). Nothing comes in for 12 s: "Slow connection".
+let SLAM = null, failed = false, began = false, pct = 0, last = -1, changedAt = performance.now(), wanted = false
+const paint = () => {
+  if (SLAM || failed) return
+  if (pct !== last) { last = pct; changedAt = performance.now() }
+  start.style.setProperty('--p', pct / 100)
+  start.textContent = `${performance.now() - changedAt > 12000 ? 'Slow connection'
+    : wanted ? 'Starts when loaded' : 'Loading'} ${pct}%`
+}
+const tick = setInterval(paint, 500)
+const motionAllowed = () => Promise.all(['accelerometer', 'gyroscope'].map(name => navigator.permissions.query({name})))
+  .then(all => all.every(p => p.state === 'granted'), () => false)
+const fail = reason => {
+  if (failed) return
+  failed = true
+  clearInterval(tick)
+  start.hidden = loader.hidden = true
+  $('error-text').textContent = TEXT[reason] || 'Something went wrong. Tap Retry.'
+  $('error').hidden = false
+}
+$('retry').onclick = () => location.reload()
+
+// The SDK's loading events, on window from before init() resolves (the key check comes first).
+addEventListener('trakxr:progress', e => {
+  changedAt = performance.now()  // bytes came in; progress is null while the size is not known
+  if (e.detail.progress !== null) pct = Math.max(pct, Math.round(90 * e.detail.progress))
+  paint()
+})
+addEventListener('trakxr:stage', e => {
+  if (e.detail.stage === 'engine-start') pct = Math.max(pct, 90)
+  if (began) loader.textContent = STAGE[e.detail.stage] || 'Starting AR…'
+  paint()
+})
+addEventListener('trakxr:error', e => fail(e.detail.reason))
+addEventListener('trakxr:ready', () => { loader.hidden = true })  // the first camera frame went through tracking
+
+start.onclick = () => {
+  if (failed) return
+  if (!SLAM) { wanted = true; return paint() }  // remembered: see the end of loading below
+  // The camera (and on iPhone the motion sensors) are asked for here, inside the tap: nothing is awaited first.
+  began = true
+  start.hidden = true
+  loader.textContent = 'Starting AR…'
+  loader.hidden = false
+  SLAM.run({canvas: $('cam')})
+}
+
+// Inside a promise: when the SDK file did not download, TrakXR is undefined and that is a network error too.
+Promise.resolve().then(() => TrakXR.init({apiKey: 'YOUR_API_KEY', product: 'world'}))
   .then(trakxr => trakxr.slam())
-  .then(SLAM => {
-    SLAM.addCameraPipelineModules([
-      SLAM.FullWindowCanvas.pipelineModule(),
-      SLAM.GlTextureRenderer.pipelineModule(),
-      SLAM.XrController.pipelineModule(),
+  .then(slam => {
+    if (failed) return
+    slam.addCameraPipelineModules([
+      slam.FullWindowCanvas.pipelineModule(),
+      slam.GlTextureRenderer.pipelineModule(),
+      slam.WorldTracking.pipelineModule(),
       {name: 'status', onUpdate: ({processCpuResult}) => {
         const reality = processCpuResult && processCpuResult.reality
-        status(reality && reality.trackingStatus === 'NORMAL' ? 'Tracking' : 'Move the phone slowly')
+        $('status').textContent = reality && reality.trackingStatus === 'NORMAL' ? 'Tracking' : 'Move the phone slowly'
       }},
     ])
-    status('Ready')
-    const start = document.getElementById('start')
-    start.disabled = false
-    // The camera (and on iPhone the motion sensors) need a tap.
-    start.onclick = () => { start.remove(); SLAM.run({canvas: document.getElementById('cam')}) }
+    SLAM = slam
+    clearInterval(tick)
+    start.setAttribute('aria-disabled', 'false')
+    start.style.removeProperty('--p')
+    start.textContent = 'Start'
+    // A tap while loading: start now where motion sensors are already allowed (Android); iPhone Safari asks
+    // for motion inside a tap only, so there Start asks for one.
+    if (wanted) motionAllowed().then(ok => {
+      if (began || failed) return
+      if (ok) start.click()
+      else start.textContent = 'Tap to start'
+    })
   })
-  .catch(e => status('Error: ' + e.message))
+  .catch(e => fail(e.code === 'refused' ? 'licence-refused' : e.code === 'no-key' ? 'no-key' : 'network'))
 </script>
 </body>
 </html>

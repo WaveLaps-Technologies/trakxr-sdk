@@ -1,7 +1,11 @@
 {
   "name": "@wavelaps/trakxr-sdk",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "TrakXR marker tracking and world tracking for the web. A small loader: the engines are downloaded with your licence key.",
+  "homepage": "https://trakxrdocs.wavelaps.com/",
+  "bugs": {
+    "email": "tech@wavelaps.com"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WaveLaps-Technologies/trakxr-sdk.git"
@@ -38,6 +42,5 @@
     "webxr"
   ],
   "author": "Wavelaps",
-  "license": "SEE LICENSE IN LICENSE",
-  "homepage": "https://trakxrdocs.wavelaps.com/"
+  "license": "SEE LICENSE IN LICENSE"
 }

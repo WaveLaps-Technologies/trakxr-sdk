@@ -8,7 +8,8 @@ export interface InitOptions {
   server?: string
   /** 'marker' or 'world': which engines this page runs (default: what the key allows, world first). */
   product?: 'marker' | 'world'
-  /** A sentence shown over the whole page while the licence is locked. Without it, init fails when no token comes. */
+  /** A sentence shown over the whole page while the licence is refused; no connection shows a small note with Retry
+   *  instead. Without it, init fails when no token comes. */
   lockScreen?: string
   /** false: this page runs no tracking (only the licence); no engine is downloaded. */
   slam?: boolean

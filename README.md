@@ -118,7 +118,8 @@ and the canvas is set up; `ready` comes one frame later, when tracking has run o
 
 The key check is tried 3 times (2 s apart) on a network error before `error` fires, so a short drop is not a failure.
 Without `lockScreen`, `init()` rejects when no token comes (`code`: `refused`, `network`, `http <n>`); with it, `init()`
-resolves, the page is locked and the SDK keeps asking every 15 s, so a key switched on again unlocks the page.
+resolves and the SDK keeps asking every 15 s. A refused key locks the page, and a key switched on again unlocks it.
+No connection (`network`, `http <n>`) shows a small "No connection" note with Retry instead, and the page stays usable.
 
 A start never ends in silence: if `SLAM.run` throws, or the camera opened but no frame went through tracking 20 s later,
 `error` fires (with the reason, `engine` for the second).
