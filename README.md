@@ -71,7 +71,11 @@ SLAM.run({canvas: document.getElementById('cam')})
 const hit = SLAM.WorldTracking.hitTest(0.5, 0.5)
 ```
 
-World units: the floor is at `y = 0` and the camera starts `2` units above it. Use `SLAM.WorldTracking.reset()` to start over, and `SLAM.WorldTracking.setCameraStart({origin, facing})` to set the camera's starting position and rotation. Release `0.1.6` tracks the floor only (table tops and other surfaces come later). Older names `SLAM.XrController`, `recenter()`, and `updateCameraProjectionMatrix()` still work as aliases.
+World units: the floor is at `y = 0` and the camera starts `2` units above it. Use `SLAM.WorldTracking.reset()` to start over, `SLAM.WorldTracking.setCameraStart({origin, facing, cam})` to set the start pose and clip planes, and `SLAM.WorldTracking.configure({disableWorldTracking, leftHandedAxes, mirroredDisplay})` for setup options. Pass `cameraConfig: {direction: 'back'}` (default), `allowedDevices`, `ownRunLoop`, or `verbose` to `SLAM.run(...)`. World tracking requires the back camera on a phone or tablet unless `disableWorldTracking: true`.
+
+Release `0.1.6` tracks the floor only (table tops, saved room maps / VPS, and face tracking are not in `0.1.6` yet — face tracking is approved for the upcoming release line). Older names `SLAM.XrController`, `recenter()`, and `updateCameraProjectionMatrix()` still work as aliases.
+
+On phones, TrakXR picks the main 1× back camera automatically (avoiding multi-lens ultra-wide auto-switch on iPhone) and falls back cleanly on desktop webcams. Full camera/intrinsics notes, lifecycle hooks, and limits: [API reference](https://trakxrdocs.wavelaps.com/api-reference.html).
 
 ## Marker tracking (printed poster)
 
