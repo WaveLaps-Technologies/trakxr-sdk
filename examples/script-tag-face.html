@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TrakXR Face — Script Tag Example</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
+  video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  #hud { position: fixed; left: 12px; top: 12px; z-index: 10; background: rgba(0,0,0,.6); padding: 8px 12px; border-radius: 6px; }
+  #start { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10; padding: 12px 24px; border: 0; border-radius: 999px; font: 600 15px system-ui, sans-serif; background: #fff; color: #000; }
+</style>
+</head>
+<body>
+<video id="cam" autoplay playsinline muted></video>
+<div id="hud">Ready to start face tracking...</div>
+<button id="start" type="button" disabled>Start</button>
+<!-- Isolated face tracking script tag (no world or marker code).
+     Production CDN: <script src="https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.0/dist/trakxr-face.global.js"></script> -->
+<script src="../dist/trakxr-face.global.js"></script>
+<script>
+const hud = document.getElementById('hud')
+const video = document.getElementById('cam')
+const startBtn = document.getElementById('start')
+;(async () => {
+  const apiKey = 'YOUR_API_KEY'
+  if (apiKey === 'YOUR_API_KEY') {
+    hud.textContent = 'Set apiKey in this page to start face tracking.'
+    return
+  }
+  try {
+    const session = await window.TrakXRFace.createFaceSession({
+      apiKey,
+      video,
+      camera: 'front',
+      headPose: true,
+      expressions: true,
+      exposureGuard: true,
+    })
+    session.on('frame', res => {
+      hud.textContent = res.landmarks.length
+        ? `Tracking ${res.landmarks.length} face(s) (${session.delegate})`
+        : `Looking for a face (${session.delegate})`
+    })
+    session.on('error', e => { hud.textContent = 'Error (' + e.reason + '): ' + e.message })
+    startBtn.disabled = false
+    startBtn.onclick = async () => {
+      startBtn.hidden = true
+      try {
+        await session.start()
+      } catch (e) {
+        startBtn.hidden = false
+        hud.textContent = 'Failed (' + (e.code || 'error') + '): ' + e.message
+      }
+    }
+    addEventListener('pagehide', () => session.dispose())
+  } catch (e) {
+    hud.textContent = 'Failed (' + (e.code || 'error') + '): ' + e.message
+  }
+})()
+</script>
+</body>
+</html>

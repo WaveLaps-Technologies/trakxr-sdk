@@ -1,7 +1,7 @@
 {
   "name": "@wavelaps/trakxr-sdk",
-  "version": "0.1.6",
-  "description": "TrakXR marker tracking and world tracking for the web. A small loader: the engines are downloaded with your licence key.",
+  "version": "0.2.0",
+  "description": "TrakXR face, marker, world, and image-world tracking for the web. Isolated per-product loaders; engines download with your licence key.",
   "homepage": "https://trakxrdocs.wavelaps.com/",
   "bugs": {
     "email": "tech@wavelaps.com"
@@ -11,36 +11,92 @@
     "url": "git+https://github.com/WaveLaps-Technologies/trakxr-sdk.git"
   },
   "type": "module",
-  "main": "./dist/trakxr-sdk.js",
-  "module": "./dist/trakxr-sdk.js",
-  "unpkg": "./dist/trakxr.global.js",
-  "jsdelivr": "./dist/trakxr.global.js",
-  "types": "./dist/trakxr-sdk.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/trakxr-sdk.d.ts",
-      "import": "./dist/trakxr-sdk.js",
-      "default": "./dist/trakxr-sdk.js"
+    "./face": {
+      "types": "./dist/face.d.ts",
+      "import": "./dist/face.js",
+      "default": "./dist/face.js"
     },
-    "./global": "./dist/trakxr.global.js"
+    "./face/global": "./dist/trakxr-face.global.js",
+    "./marker": {
+      "types": "./dist/marker.d.ts",
+      "import": "./dist/marker.js",
+      "default": "./dist/marker.js"
+    },
+    "./marker/global": "./dist/trakxr-marker.global.js",
+    "./world": {
+      "types": "./dist/world.d.ts",
+      "import": "./dist/world.js",
+      "default": "./dist/world.js"
+    },
+    "./world/global": "./dist/trakxr-world.global.js",
+    "./image-world": {
+      "types": "./dist/image-world.d.ts",
+      "import": "./dist/image-world.js",
+      "default": "./dist/image-world.js"
+    },
+    "./image-world/global": "./dist/trakxr-image-world.global.js",
+    "./three": {
+      "types": "./dist/three.d.ts",
+      "import": "./dist/three.js",
+      "default": "./dist/three.js"
+    },
+    "./three/global": "./dist/trakxr-three.global.js",
+    "./assets/*": "./assets/*"
   },
   "files": [
-    "dist/trakxr-sdk.js",
-    "dist/trakxr.global.js",
-    "dist/trakxr-sdk.d.ts",
-    "examples/script-tag.html",
+    "dist/face.js",
+    "dist/face.d.ts",
+    "dist/trakxr-face.global.js",
+    "dist/marker.js",
+    "dist/marker.d.ts",
+    "dist/trakxr-marker.global.js",
+    "dist/world.js",
+    "dist/world.d.ts",
+    "dist/trakxr-world.global.js",
+    "dist/image-world.js",
+    "dist/image-world.d.ts",
+    "dist/trakxr-image-world.global.js",
+    "dist/three.js",
+    "dist/three.d.ts",
+    "dist/trakxr-three.global.js",
+    "examples/script-tag-world.html",
+    "examples/script-tag-face.html",
+    "assets/face-uv-template.png",
+    "assets/canonical-face.obj",
+    "assets/face-landmarks.json",
+    "assets/face-landmark-map.svg",
+    "assets/face-landmark-map.png",
+    "assets/head-occluder.obj",
+    "assets/head-occluder-hat.obj",
     "LICENSE",
+    "NOTICE",
+    "licenses/Apache-2.0.txt",
     "README.md"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/*.global.js"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test/pose-math.mjs && node test/rec-owner.mjs && node test/target-loader.mjs && node test/lifecycle.mjs && node test/face-session.mjs && node test/face-v3-edge-cases.mjs && node test/image-world.mjs",
+    "test:browser": "node test/three-browser.mjs && node test/global-coexistence.mjs",
+    "test:pack": "node test/pack-check.mjs",
+    "test:all": "npm run build && npm test && npm run test:browser && npm run test:pack",
+    "prepack": "node build.mjs"
+  },
   "keywords": [
     "ar",
     "augmented-reality",
-    "slam",
+    "face-tracking",
     "marker-tracking",
     "world-tracking",
     "webxr"
   ],
   "author": "Wavelaps",
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "SEE LICENSE IN LICENSE",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "javascript-obfuscator": "^4.1.1"
+  }
 }
