@@ -1,6 +1,6 @@
 {
   "name": "@wavelaps/trakxr-sdk",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "TrakXR face, marker, world, and image-world tracking for the web. Isolated per-product loaders; engines download with your licence key.",
   "homepage": "https://trakxrdocs.wavelaps.com/",
   "bugs": {
@@ -79,7 +79,7 @@
   ],
   "scripts": {
     "build": "node build.mjs",
-    "test": "node test/pose-math.mjs && node test/rec-owner.mjs && node test/target-loader.mjs && node test/marker-wasm.mjs && node test/lifecycle.mjs && node test/face-session.mjs && node test/face-v3-edge-cases.mjs && node test/image-world.mjs",
+    "test": "node test/pose-math.mjs && node test/rec-owner.mjs && node test/target-loader.mjs && node test/marker-wasm.mjs && node test/spread-check.mjs && node test/lifecycle.mjs && node test/face-session.mjs && node test/face-v3-edge-cases.mjs && node test/image-world.mjs",
     "test:engine": "node test/marker-engine.mjs",
     "test:browser": "node test/three-browser.mjs && node test/global-coexistence.mjs",
     "test:pack": "node test/pack-check.mjs",
