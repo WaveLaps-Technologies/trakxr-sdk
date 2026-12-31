@@ -18,11 +18,11 @@ npm install @wavelaps/trakxr-sdk
 
 | Subpath | ES module import | Script-tag CDN URL | Global |
 |---|---|---|---|
-| **Face tracking** | `@wavelaps/trakxr-sdk/face` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.0/dist/trakxr-face.global.js` | `window.TrakXRFace` |
-| **Marker tracking** | `@wavelaps/trakxr-sdk/marker` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.0/dist/trakxr-marker.global.js` | `window.TrakXRMarker` |
-| **World tracking** | `@wavelaps/trakxr-sdk/world` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.0/dist/trakxr-world.global.js` | `window.TrakXRWorld` |
-| **Poster + floor** | `@wavelaps/trakxr-sdk/image-world` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.0/dist/trakxr-image-world.global.js` | `window.TrakXRImageWorld` |
-| **Three.js adapter** | `@wavelaps/trakxr-sdk/three` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.0/dist/trakxr-three.global.js` | `window.TrakXRThree` |
+| **Face tracking** | `@wavelaps/trakxr-sdk/face` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.1/dist/trakxr-face.global.js` | `window.TrakXRFace` |
+| **Marker tracking** | `@wavelaps/trakxr-sdk/marker` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.1/dist/trakxr-marker.global.js` | `window.TrakXRMarker` |
+| **World tracking** | `@wavelaps/trakxr-sdk/world` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.1/dist/trakxr-world.global.js` | `window.TrakXRWorld` |
+| **Poster + floor** | `@wavelaps/trakxr-sdk/image-world` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.1/dist/trakxr-image-world.global.js` | `window.TrakXRImageWorld` |
+| **Three.js adapter** | `@wavelaps/trakxr-sdk/three` | `https://cdn.jsdelivr.net/npm/@wavelaps/trakxr-sdk@0.2.1/dist/trakxr-three.global.js` | `window.TrakXRThree` |
 
 > **No monolithic root entry:** importing `@wavelaps/trakxr-sdk` directly is intentionally disabled so bundlers never pull unused trackers into your app.
 
